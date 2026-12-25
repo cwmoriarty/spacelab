@@ -959,6 +959,7 @@ pub extern service Files {
 /// other for 1; with `dir`, the folder it is in. Returns false with no home folder.
 fn settings_path(mut path: [u8; 1280], which: u64, dir: bool) -> bool needs { std.Unsafe, Files } {
     let home = Files.getenv(c"HOME")
+    if home == 0 { home = Files.getenv(c"USERPROFILE") }
     if home == 0 { return false }
     let hp = std.ffi.Ptr<u8>.from_raw(home)
     let n: u64 = 0
@@ -1032,7 +1033,7 @@ fn save_settings(st: State) -> bool needs { std.Unsafe, Files } {
             // ~/.config may not be there yet
             let up: [u8; 1280] = dir
             let cut: u64 = 0
-            for i in 0..1279 { if up[i] == '/' && up[i + 1] != 0 { cut = i } }
+            for i in 0..1279 { if (up[i] == '/' || up[i] == '\\') && up[i + 1] != 0 { cut = i } }
             up[cut] = 0
             let _ = Files.mkdir(up, 493)
         }
@@ -1049,7 +1050,7 @@ fn save_settings(st: State) -> bool needs { std.Unsafe, Files } {
 /// Free everything an instance owns besides itself and its queue. Called through C from destroy.
 @export("spl_teardown")
 pub fn teardown(mut st: State) {
-    provide { std.Unsafe } { provide { spacelab.gui.Mac } { spacelab.gui.close(mut st) } }
+    provide { std.Unsafe } { provide { spacelab.gui.Mac, spacelab.gui.Win32 } { spacelab.gui.close(mut st) } }
     provide { std.Unsafe } { provide { Files } { release_editor(mut st) } }
 }
 
@@ -1223,6 +1224,9 @@ pub fn editor_mouse(mut st: State, kind: u32, x: f64, y: f64, fine: bool) {
     }
     st.editor.nact = 0
 }
+
+@export("spl_editor_scratch")
+pub fn editor_scratch(st: State) -> u64 { st.gpu_scratch }
 
 /// Compose the frame for the patch as it is now and return its RGBA8 pixels (0 when the editor
 /// has no images). The buffer belongs to the instance and is reused by the next call.
