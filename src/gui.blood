@@ -88,9 +88,10 @@ pub fn set_scale(mut st: spacelab.plugin.State, scale: f64) -> bool {
 
 @export("spl_gui_get_size")
 pub fn get_size(st: spacelab.plugin.State, width: std.ffi.MutPtr<u32>, height: std.ffi.MutPtr<u32>) -> bool {
+    let s = if std.os.target() is .Windows && st.scale > 0.0 { st.scale } else { 1.0 }
     provide { std.Unsafe } {
-        if !width.is_null() { width.write(LOGICAL_W) }
-        if !height.is_null() { height.write(LOGICAL_H) }
+        if !width.is_null() { width.write((LOGICAL_W.to_f64() * s + 0.5).to_u32()) }
+        if !height.is_null() { height.write((LOGICAL_H.to_f64() * s + 0.5).to_u32()) }
     }
     true
 }
@@ -661,9 +662,14 @@ pub struct PaintStruct {
     r0: u64, r1: u64, r2: u64, r3: u64,
 }
 
+@repr(C)
+@derive(Copy)
+pub struct HMod { h: u64 }
+
 @target(os: "windows")
 pub extern service Win32 {
     fn get_module_handle(name: u64) -> u64 = "GetModuleHandleA"
+    fn get_module_handle_ex(flags: u32, addr: u64, mut out: HMod) -> i32 = "GetModuleHandleExA"
     fn load_cursor(hinst: u64, id: u64) -> u64 = "LoadCursorA"
     fn get_class_info(hinst: u64, name: std.ffi.CStr, mut wc: WinClass) -> i32 = "GetClassInfoA"
     fn register_class(wc: WinClass) -> u16 = "RegisterClassA"
@@ -729,7 +735,13 @@ fn win_open(mut st: spacelab.plugin.State, parent: u64) -> bool needs { std.Unsa
     if std.os.target() is .Windows {
         if parent == 0 || st.editor.fb == 0 { return false }
         win_close(mut st)
-        let hinst = Win32.get_module_handle(0)
+        let hm = HMod { h: 0 }
+        // GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT = 6
+        let hinst = if Win32.get_module_handle_ex(6, Win32.imp_wnd_proc().raw(), mut hm) != 0 && hm.h != 0 {
+            hm.h
+        } else {
+            Win32.get_module_handle(0)
+        }
         if !win_register(hinst) { return false }
         let rect = WinRect { left: 0, top: 0, right: 0, bottom: 0 }
         let _ = Win32.get_client_rect(parent, mut rect)

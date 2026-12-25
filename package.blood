@@ -5,6 +5,6 @@ Package {
     caps: []
     test_caps: [.Fs]
     ffi: Ffi {
-        symbols: ["spl_*", "calloc", "free", "fopen", "fread", "fwrite", "fclose", "getenv", "mkdir", "@indirect", "objc_*", "sel_registerName", "class_*", "ivar_getOffset", "object_getClass", "CG*", "MTLCreateSystemDefaultDevice", "GetModuleHandleA", "LoadCursorA", "GetClassInfoA", "RegisterClassA", "CreateWindowExA", "DestroyWindow", "ShowWindow", "SetWindowPos", "GetClientRect", "SetWindowLongPtrA", "GetWindowLongPtrA", "SetTimer", "KillTimer", "InvalidateRect", "BeginPaint", "EndPaint", "SetStretchBltMode", "SetBrushOrgEx", "StretchDIBits", "SetCapture", "ReleaseCapture", "DefWindowProcA"]
+        symbols: ["spl_*", "calloc", "free", "fopen", "fread", "fwrite", "fclose", "getenv", "mkdir", "@indirect", "objc_*", "sel_registerName", "class_*", "ivar_getOffset", "object_getClass", "CG*", "MTLCreateSystemDefaultDevice", "GetModuleHandleA", "GetModuleHandleExA", "LoadCursorA", "GetClassInfoA", "RegisterClassA", "CreateWindowExA", "DestroyWindow", "ShowWindow", "SetWindowPos", "GetClientRect", "SetWindowLongPtrA", "GetWindowLongPtrA", "SetTimer", "KillTimer", "InvalidateRect", "BeginPaint", "EndPaint", "SetStretchBltMode", "SetBrushOrgEx", "StretchDIBits", "SetCapture", "ReleaseCapture", "DefWindowProcA"]
     }
 }
